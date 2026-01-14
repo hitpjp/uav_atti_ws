@@ -27,6 +27,7 @@ public:
     double get_x4() { return x4; } // 目标角加加速度 (Tv2)
 
     void reset(double current_val);
+    double x1, x2, x3, x4;
 
 private:
     double dt_;
@@ -34,7 +35,7 @@ private:
     double r2, r3;         // 物理限幅
 
     // TD4 四个状态量
-    double x1, x2, x3, x4;
+    // double x1, x2, x3, x4;
 };
 
 #endif
