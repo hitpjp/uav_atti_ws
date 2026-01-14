@@ -2,39 +2,36 @@
 #define ATTITUDE_ESO_HPP
 
 #include <Eigen/Dense>
-#include <Eigen/Geometry>
 
 class AttitudeESO
 {
 public:
-    // 构造函数传入 dt 和 惯量矩阵 J
     AttitudeESO(double dt, const Eigen::Matrix3d &J);
 
-    void set_gains(double b01, double b02, double b03);
+    void init(double T, double beta1, double beta2);
 
-    // 更新观测器：传入测量四元数和控制器输出的力矩
-    void update(const Eigen::Quaterniond &q_meas, const Eigen::Vector3d &tau_ctrl);
+    // ACFly 双步接口
+    void update_u(const Eigen::Vector3d &tau_ctrl);
+    void run(const Eigen::Vector3d &w_meas);
 
-    // 获取原始扰动观测值 (z3)
-    Eigen::Vector3d get_disturbance() const { return z3_tau; }
-
-    // 获取 ACFly 风格的相位超前补偿后的扰动值 (z3 + T_lead * dz3)
-    Eigen::Vector3d get_compensated_disturbance(double T_lead) const;
+    // 统一命名：完全对齐 ACFly 风格
+    Eigen::Vector3d get_EsAngularRate() const { return z1; }      // 对应之前的 get_estimated_rate
+    Eigen::Vector3d get_EsDisturbance() const { return z2; }      // 对应 get_disturbance
+    Eigen::Vector3d get_EsMainPower() const { return z_inertia; } // 模型动力项
+    Eigen::Vector3d get_disturbance_dot() const { return z2_dot; }
 
 private:
-    double fal(double e, double alpha, double delta);
+    double h;
+    double invT;
+    Eigen::Matrix3d b_mat;
 
-    double dt_;
-    Eigen::Matrix3d J_mat_;
-    Eigen::Matrix3d J_inv_;
+    Eigen::Vector3d z1; // 估计角速度
+    Eigen::Vector3d z2; // 估计总扰动
+    Eigen::Vector3d z2_dot;
+    Eigen::Vector3d z_inertia;
 
-    // 状态量
-    Eigen::Quaterniond z1_q; // 姿态估计
-    Eigen::Vector3d z2_w;    // 角速度估计
-    Eigen::Vector3d z3_tau;  // 扰动加速度估计 (rad/s^2)
-
-    // 增益
-    double beta01_, beta02_, beta03_;
+    double beta1_gain;
+    double beta2_gain;
 };
 
 #endif
